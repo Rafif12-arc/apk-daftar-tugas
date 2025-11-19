@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}Daftar Tugas{% endblock %}
+
+{% block content %}
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header card-header-custom">
+                    <h5 class="mb-0"><i class="fas fa-plus-circle"></i> Tambahkan Tugas Baru</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST">
+                        {{ form.hidden_tag() }}
+                        <div class="mb-3">
+                            {{ form.task_name.label(class="form-label") }}
+                            {{ form.task_name(class="form-control" + (" is-invalid" if form.task_name.errors else ""), placeholder="Masukkan nama tugas di sini...") }}
+                            {% for error in form.task_name.errors %}
+                                <div class="invalid-feedback">
+                                    {{ error }}
+                                </div>
+                            {% endfor %}
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> {{ form.submit.label }}
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card shadow-sm">
+                <div class="card-header card-header-custom">
+                    <h5 class="mb-0"><i class="fas fa-clipboard-list"></i> Tugas Anda</h5>
+                </div>
+                <div class="card-body">
+                    {% if tasks %}
+                        <ul class="list-group list-group-flush">
+                        {% for task in tasks %}
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <span class="{% if task.done %}task-done{% endif %}">
+                                    {{ task.name }}
+                                </span>
+                                <div class="d-flex">
+                                    <a href="{{ url_for('toggle_task', task_id=task.id) }}" 
+                                    class="btn btn-sm {% if task.done %}btn-warning{% else %}btn-success{% endif %} me-2">
+                                        {% if task.done %}
+                                            <i class="fas fa-times-circle"></i> Belum Selesai
+                                        {% else %}
+                                            <i class="fas fa-check-circle"></i> Selesai
+                                        {% endif %}
+                                    </a>
+                                    
+                                    <a href="{{ url_for('delete_task', task_id=task.id) }}" 
+                                    class="btn btn-sm btn-danger" 
+                                    onclick="return confirm('Apakah Anda yakin ingin menghapus tugas ini?');">
+                                        <i class="fas fa-trash-alt"></i> Hapus
+                                    </a>
+                                </div>
+                            </li>
+                        {% endfor %}
+                        </ul>
+                    {% else %}
+                        <div class="alert alert-info" role="alert">
+                            <i class="fas fa-info-circle"></i> Belum ada tugas. Tambahkan satu untuk memulai!
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
